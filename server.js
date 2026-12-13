@@ -1,22 +1,30 @@
 // PUBG 3D ULTRA — сервер онлайна (команды 1/2/4 игрока против 100 ботов).
 // Без зависимостей: только Node.js 18+.  Запуск: node server.js  (порт из PORT, по умолчанию 3000)
-// Боты считаются на компьютере/телефоне ХОЗЯИНА комнаты (первый вошедший); сервер только пересылает сообщения.
 const http=require("http"),fs=require("fs"),path=require("path"),crypto=require("crypto");
 const PORT=process.env.PORT||3000;
-// Промокоды для доната: переменная окружения PROMO="КОД1:60,КОД2:300,КОД3:600" (код = сколько UC). Каждый код одноразовый.
 const CODES=Object.fromEntries((process.env.PROMO||"").split(",").filter(Boolean).map(x=>{const[c,u]=x.split(":");return[c.trim().toUpperCase(),+u||0];}));
 const usedFile=path.join(__dirname,"used-codes.json");let used={};try{used=JSON.parse(fs.readFileSync(usedFile,"utf8"));}catch(e){}
-const cg=process.env.CODE_SECRET?require("./codes.js")(process.env.CODE_SECRET):null;   // подписанные коды от Telegram-бота
+const cg=process.env.CODE_SECRET?require("./codes.js")(process.env.CODE_SECRET):null;
 const tries=new Map();
-function redeem(code,ip){const n=(tries.get(ip)||0)+1;tries.set(ip,n);setTimeout(()=>tries.delete(ip),600000);if(n>20)return{ok:0,err:"Слишком много попыток, подожди"};
-  code=String(code||"").trim().toUpperCase();const uc=CODES[code]||(cg&&cg.check(code));if(!uc)return{ok:0,err:"Неверный код"};if(used[code])return{ok:0,err:"Код уже использован"};
-  used[code]=Date.now();try{fs.writeFileSync(usedFile,JSON.stringify(used));}catch(e){}return{ok:1,uc};}
+
+function redeem(code,ip){
+  const n=(tries.get(ip)||0)+1;tries.set(ip,n);setTimeout(()=>tries.delete(ip),600000);
+  if(n>20)return{ok:0,err:"Слишком много попыток, подожди"};
+  code=String(code||"").trim().toUpperCase();
+  const res=CODES[code]?{type:"UC",amount:CODES[code]}:(cg&&cg.check(code));
+  if(!res||!res.amount)return{ok:0,err:"Неверный код"};
+  if(used[code])return{ok:0,err:"Код уже использован"};
+  used[code]=Date.now();try{fs.writeFileSync(usedFile,JSON.stringify(used));}catch(e){}
+  return{ok:1,type:res.type,uc:res.amount,amount:res.amount};
+}
+
 const srv=http.createServer((q,r)=>{
   if(q.url.startsWith("/redeem")){const u=new URL(q.url,"http://x");r.writeHead(200,{"Content-Type":"application/json","Access-Control-Allow-Origin":"*"});r.end(JSON.stringify(redeem(u.searchParams.get("code"),q.socket.remoteAddress)));return;}
   if(q.url==="/health"){r.end("ok");return;}
   try{r.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});r.end(fs.readFileSync(path.join(__dirname,process.env.GAME_FILE||"pubg3d.html")));}
   catch(e){r.writeHead(404);r.end("pubg3d.html не найден рядом с server.js");}
 });
+
 function wsSend(c,o){const p=Buffer.from(typeof o==="string"?o:JSON.stringify(o));let h;
   if(p.length<126)h=Buffer.from([129,p.length]);
   else if(p.length<65536){h=Buffer.alloc(4);h[0]=129;h[1]=126;h.writeUInt16BE(p.length,2);}
@@ -58,7 +66,7 @@ function onMsg(c,m){
   const r=c.room;if(!r)return;
   if(m.t==="start"){if(r.st==="wait"&&c.id===r.host)startRoom(r);return;}
   if(r.st!=="play")return;
-  if(c.id===r.host){                                  // сообщения хозяина (он считает ботов)
+  if(c.id===r.host){
     if(m.t==="bots"){bc(r,{t:"bots",l:m.l,al:m.al},c);return;}
     if(m.t==="bs"){bc(r,{t:"bs",b:m.b},c);return;}
     if(m.t==="bk"){bc(r,{t:"bk",id:m.id,x:m.x,z:m.z,items:m.items,by:m.by},c);return;}
