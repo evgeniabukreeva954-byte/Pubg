@@ -900,8 +900,8 @@ window.fetch = async function(...args) {
       if (data && data.ok && data.type && data.type !== "UC") {
         // Возвращаем ошибочно начисленные UC обратно
         if (typeof uc !== "undefined") uc = Math.max(0, uc - data.amount);
-        // Начисляем нужную валюту (AG или Материалы)
-        if (data.type === "AG" && typeof ag !== "undefined") ag += data.amount;
+        // Начисляем нужную валюту (G или Материалы)
+        if (data.type === "G" && typeof g !== "undefined") g += data.amount;
         if (data.type === "MAT" && typeof mats !== "undefined") mats += data.amount;
         // Сохраняем и обновляем цифры на экране
         if (typeof save === "function") save();
