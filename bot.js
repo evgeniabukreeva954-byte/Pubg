@@ -1,8 +1,7 @@
 const TOKEN = process.env.BOT_TOKEN;
 const ADMIN_ID = String(process.env.ADMIN_ID || "").trim();
 const PAY_INFO = process.env.PAY_INFO || "Реквизиты не заданы. Напишите администратору.";
-const API = '"https://telegram.org" + TOKEN';
-
+const API = "https://telegram.org" + TOKEN;
 // Цены в рублях за пакеты UC (совпадают с кнопками в твоей игре)
 const PACKS = {
   "60": 50,
