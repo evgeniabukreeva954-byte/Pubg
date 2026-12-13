@@ -972,12 +972,6 @@ window.fetch = async function(...args) {
   </script>
   <script>
 (function() {
-  // === 1. КНОПКА БОНУСА ДНЯ (опущена ниже ника игрока: top: 62px) ===
-  const bonusBtn = document.createElement("button");
-  bonusBtn.innerText = "🎁 БОНУС ДНЯ";
-  bonusBtn.style.cssText = "position:fixed; top:62px; left:12px; z-index:9999; padding:7px 13px; background:linear-gradient(90deg,#00c853,#009624); color:#fff; border:none; border-radius:8px; font-weight:900; font-size:12px; box-shadow:0 3px 10px rgba(0,0,0,0.5); cursor:pointer;";
-  document.body.appendChild(bonusBtn);
-
   function addCurrency(addG, addUC) {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
@@ -994,7 +988,16 @@ window.fetch = async function(...args) {
     return false;
   }
 
-  bonusBtn.onclick = () => {
+  // === 1. ДВЕ МАЛЕНЬКИЕ КНОПКИ СПРАВА (БОНУС И ЧАТ) ===
+  const rightBar = document.createElement("div");
+  rightBar.style.cssText = "position:fixed; top:60px; right:10px; z-index:9999; display:flex; flex-direction:column; gap:6px; align-items:flex-end;";
+  rightBar.innerHTML = `
+    <button id="miniBonusBtn" style="padding:5px 9px; background:linear-gradient(90deg,#00c853,#009624); color:#fff; border:none; border-radius:7px; font-weight:900; font-size:11px; box-shadow:0 2px 8px rgba(0,0,0,0.5); cursor:pointer;">🎁 Бонус</button>
+    <button id="miniChatBtn" style="padding:5px 9px; background:#1c212b; border:1px solid #f5a623; color:#f5a623; border-radius:7px; font-weight:900; font-size:11px; box-shadow:0 2px 8px rgba(0,0,0,0.5); cursor:pointer;">💬 Чат</button>
+  `;
+  document.body.appendChild(rightBar);
+
+  document.getElementById("miniBonusBtn").onclick = () => {
     const today = new Date().toDateString();
     if (localStorage.getItem("last_daily_bonus") === today) {
       alert("⏳ Ты уже забрал бонус сегодня! Приходи завтра.");
@@ -1009,7 +1012,7 @@ window.fetch = async function(...args) {
     }
   };
 
-  // === 2. СИСТЕМА РАНГОВ (ОТ БРОНЗЫ ДО ЗАВОЕВАТЕЛЯ) + НАГРАДЫ ===
+  // === 2. КОМПАКТНАЯ РАМКА РАНГА СПРАВА ПОД КНОПКАМИ ===
   const RANKS = [
     { id: 0, name: "🥉 Бронза",      rp: 0,    color: "#cd7f32", g: 0,     uc: 0 },
     { id: 1, name: "🥈 Серебро",     rp: 100,  color: "#c0c0c0", g: 200,   uc: 0 },
@@ -1021,7 +1024,6 @@ window.fetch = async function(...args) {
     { id: 7, name: "🏆 Завоеватель", rp: 3000, color: "#ffab00", g: 10000, uc: 500 }
   ];
 
-  // Считаем очки рейтинга из сохранений игры + бонус за активность
   function getPlayerRP() {
     let rp = parseInt(localStorage.getItem("p3d_bonus_rp") || "0", 10);
     for (let i = 0; i < localStorage.length; i++) {
@@ -1037,7 +1039,6 @@ window.fetch = async function(...args) {
     return rp;
   }
 
-  // Начисляем +30 RP каждый раз при старте боя
   document.addEventListener("click", (e) => {
     const txt = (e.target.innerText || "").toUpperCase();
     if (txt.includes("ИГРАТЬ") || txt.includes("НАЧАТЬ МАТЧ")) {
@@ -1047,34 +1048,29 @@ window.fetch = async function(...args) {
   });
 
   const rp = getPlayerRP();
-  let curRank = RANKS[0];
-  let nextRank = null;
+  let curRank = RANKS[0], nextRank = null;
   for (let i = 0; i < RANKS.length; i++) {
-    if (rp >= RANKS[i].rp) {
-      curRank = RANKS[i];
-      nextRank = RANKS[i + 1] || null;
-    }
+    if (rp >= RANKS[i].rp) { curRank = RANKS[i]; nextRank = RANKS[i + 1] || null; }
   }
 
   const claimed = JSON.parse(localStorage.getItem("p3d_claimed_ranks") || "[]");
   const canClaim = curRank.id > 0 && !claimed.includes(curRank.id);
 
-  // Плашка ранга с цветной рамкой под кнопкой бонуса
   const rankBox = document.createElement("div");
-  rankBox.style.cssText = `position:fixed; top:100px; left:12px; z-index:9999; padding:8px 12px; background:rgba(15,18,24,0.9); border:2px solid ${curRank.color}; border-radius:10px; color:#fff; font-family:sans-serif; box-shadow:0 0 12px ${curRank.color}55; min-width:165px;`;
+  rankBox.style.cssText = `padding:5px 8px; background:rgba(15,18,24,0.9); border:1.5px solid ${curRank.color}; border-radius:8px; color:#fff; font-family:sans-serif; text-align:right;`;
   rankBox.innerHTML = `
-    <div style="font-size:13px; font-weight:900; color:${curRank.color};">${curRank.name}</div>
-    <div style="font-size:11px; color:#bbb; margin-top:2px;">Очки: <b>${rp}</b> ${nextRank ? `/ ${nextRank.rp} RP` : '(МАКС)'}</div>
-    ${canClaim ? `<button id="claimRankBtn" style="margin-top:6px; width:100%; padding:5px; background:${curRank.color}; color:#000; border:none; border-radius:6px; font-weight:900; font-size:11px; cursor:pointer;">🎁 НАГРАДА РАНГА</button>` : ''}
+    <div style="font-size:11px; font-weight:900; color:${curRank.color};">${curRank.name}</div>
+    <div style="font-size:10px; color:#bbb;">${rp} ${nextRank ? `/ ${nextRank.rp}` : 'RP'}</div>
+    ${canClaim ? `<button id="claimRankBtn" style="margin-top:4px; padding:3px 6px; background:${curRank.color}; color:#000; border:none; border-radius:4px; font-weight:900; font-size:10px; cursor:pointer;">🎁 Награда</button>` : ''}
   `;
-  document.body.appendChild(rankBox);
+  rightBar.appendChild(rankBox);
 
   if (canClaim) {
     document.getElementById("claimRankBtn").onclick = () => {
       if (addCurrency(curRank.g, curRank.uc)) {
         claimed.push(curRank.id);
         localStorage.setItem("p3d_claimed_ranks", JSON.stringify(claimed));
-        alert(`🏆 Поздравляем с рангом ${curRank.name}!\nНаграда: +${curRank.g} G и +${curRank.uc} UC!`);
+        alert(`🏆 Ранг ${curRank.name}!\nНаграда: +${curRank.g} G и +${curRank.uc} UC!`);
         location.reload();
       } else {
         alert("⚠️ Сначала сыграй 1 матч!");
@@ -1082,30 +1078,30 @@ window.fetch = async function(...args) {
     };
   }
 
-  // === 3. ОБЩИЙ ОНЛАЙН-ЧАТ ===
+  // === 3. ОКНО ЧАТА (ОТКРЫВАЕТСЯ ПО КНОПКЕ "💬 ЧАТ" И ЗАКРЫВАЕТСЯ НА КРЕСТИК "✕") ===
   const chatWrap = document.createElement("div");
-  chatWrap.style.cssText = "position:fixed; bottom:12px; left:12px; width:240px; background:rgba(15,18,24,0.85); border:1px solid rgba(255,255,255,0.15); border-radius:10px; z-index:9999; font-family:sans-serif; overflow:hidden;";
+  chatWrap.style.cssText = "display:none; position:fixed; top:60px; right:85px; width:220px; background:rgba(15,18,24,0.95); border:1px solid #f5a623; border-radius:10px; z-index:10000; font-family:sans-serif; overflow:hidden; box-shadow:0 4px 16px rgba(0,0,0,0.7);";
   chatWrap.innerHTML = `
-    <div id="chatHead" style="padding:6px 10px; background:#1c212b; font-size:12px; font-weight:bold; color:#f5a623; cursor:pointer; display:flex; justify-content:space-between;">
-      <span>💬 ОБЩИЙ ЧАТ</span><span id="chatToggle">▼</span>
+    <div style="padding:5px 9px; background:#1c212b; font-size:11px; font-weight:bold; color:#f5a623; display:flex; justify-content:space-between; align-items:center;">
+      <span>💬 ОБЩИЙ ЧАТ</span>
+      <span id="chatClose" style="cursor:pointer; color:#ff5252; font-size:14px; font-weight:900; padding:0 4px;">✕</span>
     </div>
-    <div id="chatBody" style="display:block;">
-      <div id="chatMsgs" style="height:85px; overflow-y:auto; padding:6px 8px; font-size:11px; color:#eee; display:flex; flex-direction:column; gap:4px;">
-        <div style="color:#888;">Чат HTML PUBG 3D запущен!</div>
-      </div>
-      <div style="display:flex; border-top:1px solid rgba(255,255,255,0.1);">
-        <input id="chatInp" placeholder="Написать..." maxlength="80" style="flex:1; background:transparent; border:none; color:#fff; padding:6px 8px; font-size:11px; outline:none;">
-        <button id="chatSend" style="background:#f5a623; border:none; color:#000; font-weight:bold; padding:0 10px; cursor:pointer;">➤</button>
-      </div>
+    <div id="chatMsgs" style="height:100px; overflow-y:auto; padding:6px 8px; font-size:11px; color:#eee; display:flex; flex-direction:column; gap:4px;">
+      <div style="color:#888;">Чат HTML PUBG 3D!</div>
+    </div>
+    <div style="display:flex; border-top:1px solid rgba(255,255,255,0.1);">
+      <input id="chatInp" placeholder="Написать..." maxlength="80" style="flex:1; background:transparent; border:none; color:#fff; padding:6px 8px; font-size:11px; outline:none;">
+      <button id="chatSend" style="background:#f5a623; border:none; color:#000; font-weight:bold; padding:0 10px; cursor:pointer;">➤</button>
     </div>
   `;
   document.body.appendChild(chatWrap);
 
-  document.getElementById("chatHead").onclick = () => {
-    const b = document.getElementById("chatBody");
-    const t = document.getElementById("chatToggle");
-    if (b.style.display === "none") { b.style.display = "block"; t.innerText = "▼"; }
-    else { b.style.display = "none"; t.innerText = "▲"; }
+  // Открытие/закрытие чата по маленькой кнопке и по крестику
+  document.getElementById("miniChatBtn").onclick = () => {
+    chatWrap.style.display = chatWrap.style.display === "none" ? "block" : "none";
+  };
+  document.getElementById("chatClose").onclick = () => {
+    chatWrap.style.display = "none";
   };
 
   const proto = location.protocol === "https:" ? "wss://" : "ws://";
