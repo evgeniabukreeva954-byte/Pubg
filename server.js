@@ -59,6 +59,14 @@ function startRoom(r){r.st="play";r.al=r.p.size;for(const c of r.p.values())c.al
   bc(r,{t:"go",seed:(Math.random()*2147483647)|0,size:r.size,host:r.host,players:[...r.p.values()].map(c=>({id:c.id,name:c.name,skin:c.skin}))});}
 function finish(r,win,reason){if(r.st!=="play")return;r.st="done";bc(r,{t:"end",win:win?1:0,reason:reason||""});}
 function onMsg(c,m){
+  if(m.t==="chat"){
+  const txt=String(m.text||"").trim().slice(0,80);
+  if(txt){
+    const msg=JSON.stringify({t:"chat",name:c.name||"Игрок",text:txt});
+    for(const room of rooms.values())for(const p of room.p.values())wsSend(p,msg);
+  }
+  return;
+  }
   if(m.t==="join"){if(c.room)return;const size=[1,2,4].includes(+m.size)?+m.size:1,r=getRoom(size);c.id=cid++;
     c.name=String(m.name||"Player").slice(0,14);c.skin=String(m.skin||"std").slice(0,10);
     r.p.set(c.id,c);c.room=r;if(!r.host)r.host=c.id;
