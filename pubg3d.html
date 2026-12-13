@@ -970,4 +970,97 @@ window.fetch = async function(...args) {
   return res;
 };
   </script>
+  <script>
+// === ЕЖЕДНЕВНЫЙ БОНУС И ОНЛАЙН-ЧАТ ===
+(function() {
+  // 1. Кнопка Ежедневного бонуса в левом верхнем углу меню
+  const bonusBtn = document.createElement("button");
+  bonusBtn.innerText = "🎁 БОНУС ДНЯ";
+  bonusBtn.style.cssText = "position:fixed; top:12px; left:12px; z-index:9999; padding:8px 14px; background:linear-gradient(90deg,#00c853,#009624); color:#fff; border:none; border-radius:8px; font-weight:900; font-size:13px; box-shadow:0 3px 10px rgba(0,0,0,0.5); cursor:pointer;";
+  document.body.appendChild(bonusBtn);
+
+  bonusBtn.onclick = () => {
+    const today = new Date().toDateString();
+    if (localStorage.getItem("last_daily_bonus") === today) {
+      alert("⏳ Ты уже забрал бонус сегодня! Приходи завтра за новым.");
+      return;
+    }
+    // Начисляем 500 G и 20 UC в сохранение игры
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && typeof obj === "object" && ("uc" in obj || "g" in obj)) {
+          obj.g = (obj.g || 0) + 500;
+          obj.uc = (obj.uc || 0) + 20;
+          localStorage.setItem(k, JSON.stringify(obj));
+          localStorage.setItem("last_daily_bonus", today);
+          alert("🎉 Ежедневный бонус получен: +500 G и +20 UC!");
+          location.reload();
+          return;
+        }
+      } catch (e) {}
+    }
+    alert("⚠️ Сначала сыграй или зайди в профиль, чтобы создалось сохранение!");
+  };
+
+  // 2. Мини-чат в правом нижнем углу экрана
+  const chatWrap = document.createElement("div");
+  chatWrap.style.cssText = "position:fixed; bottom:12px; left:12px; width:240px; background:rgba(15,18,24,0.85); border:1px solid rgba(255,255,255,0.15); border-radius:10px; z-index:9999; font-family:sans-serif; overflow:hidden;";
+  chatWrap.innerHTML = `
+    <div id="chatHead" style="padding:6px 10px; background:#1c212b; font-size:12px; font-weight:bold; color:#f5a623; cursor:pointer; display:flex; justify-content:space-between;">
+      <span>💬 ОБЩИЙ ЧАТ</span><span id="chatToggle">▼</span>
+    </div>
+    <div id="chatBody" style="display:block;">
+      <div id="chatMsgs" style="height:90px; overflow-y:auto; padding:6px 8px; font-size:11px; color:#eee; display:flex; flex-direction:column; gap:4px;">
+        <div style="color:#888;">Добро пожаловать в чат HTML PUBG 3D!</div>
+      </div>
+      <div style="display:flex; border-top:1px solid rgba(255,255,255,0.1);">
+        <input id="chatInp" placeholder="Написать..." maxlength="80" style="flex:1; background:transparent; border:none; color:#fff; padding:6px 8px; font-size:11px; outline:none;">
+        <button id="chatSend" style="background:#f5a623; border:none; color:#000; font-weight:bold; padding:0 10px; cursor:pointer;">➤</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(chatWrap);
+
+  // Сворачивание чата (чтобы не мешал в бою)
+  document.getElementById("chatHead").onclick = () => {
+    const b = document.getElementById("chatBody");
+    const t = document.getElementById("chatToggle");
+    if (b.style.display === "none") { b.style.display = "block"; t.innerText = "▼"; }
+    else { b.style.display = "none"; t.innerText = "▲"; }
+  };
+
+  // Подключаемся к WebSocket сервера для чата
+  const proto = location.protocol === "https:" ? "wss://" : "ws://";
+  const chatWs = new WebSocket(proto + location.host);
+  chatWs.onopen = () => {
+    const nick = localStorage.getItem("nick") || "Игрок_" + Math.floor(Math.random()*999);
+    chatWs.send(JSON.stringify({ t: "join", size: 1, name: nick }));
+  };
+  chatWs.onmessage = (e) => {
+    try {
+      const d = JSON.parse(e.data);
+      if (d.t === "chat") {
+        const box = document.getElementById("chatMsgs");
+        const line = document.createElement("div");
+        line.innerHTML = `<b style="color:#f5a623;">${d.name}:</b> ${d.text}`;
+        box.appendChild(line);
+        box.scrollTop = box.scrollHeight;
+      }
+    } catch (err) {}
+  };
+
+  function sendChat() {
+    const inp = document.getElementById("chatInp");
+    const val = inp.value.trim();
+    if (val && chatWs.readyState === 1) {
+      chatWs.send(JSON.stringify({ t: "chat", text: val }));
+      inp.value = "";
+    }
+  }
+  document.getElementById("chatSend").onclick = sendChat;
+  document.getElementById("chatInp").onkeydown = (e) => { if (e.key === "Enter") sendChat(); };
+})();
+  </script>
 </html>
