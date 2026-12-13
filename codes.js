@@ -15,7 +15,7 @@ module.exports = function(secret) {
     },
     // Проверяет код и возвращает { type: "UC" | "AG" | "MAT", amount: число }
     check(code) {
-      const m = String(code || "").trim().toUpperCase().match(/^((UC|AG|MAT)(\d+)-[A-F0-9]{4})-([A-F0-9]{8})$/);
+      const m = String(code || "").trim().toUpperCase().match(/^((UC|G|MAT)(\d+)-[A-F0-9]{4})-([A-F0-9]{8})$/);
       if (!m) return null;
       if (sign(m[1]) !== m[4]) return null;
       return { type: m[2], amount: parseInt(m[3], 10) || 0 };
