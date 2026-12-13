@@ -9,13 +9,13 @@ const ITEMS = {
   "UC_600":   { name: "💎 600 UC",       rub: 20 },
   "UC_1500":  { name: "💎 1500 UC",      rub: 25 },
   "UC_3000":  { name: "💎 3000 UC",      rub: 30 },
-  "AG_1000":  { name: "🪙 1000 AG",      rub: 10 },
-  "AG_5000":  { name: "🪙 5000 AG",      rub: 25 },
+  "G_1000":  { name: "🪙 1000 G",      rub: 10 },
+  "G_5000":  { name: "🪙 5000 G",      rub: 25 },
   "MAT_5":    { name: "🔧 5 Материалов", rub: 15 },
-  "MAT_20":   { name: "🔧 20 Материалов",rub: 40 }
+  "MAT_20":   { name: "🔧 20 Материалов",rub: 30 }
 };
 
-const RATES = { UC: 10, AG: 200, MAT: 1 };
+const RATES = { UC: 10, G: 200, MAT: 1 };
 const userState = new Map();
 
 async function tg(method, body) {
@@ -34,7 +34,7 @@ async function tg(method, body) {
 
 module.exports = function(cg) {
   let offset = 0;
-  console.log("Telegram-бот доната (UC/AG/MAT + своя сумма) запущен!");
+  console.log("Telegram-бот доната (UC/G/MAT + своя сумма) запущен!");
 
   async function poll() {
     while (true) {
@@ -80,7 +80,7 @@ module.exports = function(cg) {
           reply_markup: {
             inline_keyboard: [[
               { text: "💎 UC (1₽ = 10 UC)", callback_data: "ctype_UC" },
-              { text: "🪙 AG (1₽ = 200 AG)", callback_data: "ctype_AG" },
+              { text: "🪙 G (1₽ = 200 AG)", callback_data: "ctype_AG" },
               { text: "🔧 Материалы (15₽ = 1 шт)", callback_data: "ctype_MAT" }
             ]]
           }
