@@ -913,4 +913,59 @@ window.fetch = async function(...args) {
   return res;
 };
   </script>
+  <script>
+const MY_BOT_LINK = "https://" + "t.me/Html_pubg_donate_bot";
+
+// 1. Добавляем кнопку "ПЕРЕЙТИ К ОПЛАТЕ" прямо в окно доната
+setInterval(() => {
+  const donBox = document.querySelector("#donModal, #donateModal, .donate, [id*='don'], [class*='don']");
+  if (donBox && !document.getElementById("myPayBtn")) {
+    const btn = document.createElement("a");
+    btn.id = "myPayBtn";
+    btn.href = MY_BOT_LINK;
+    btn.target = "_blank";
+    btn.innerText = "💳 ПЕРЕЙТИ К ОПЛАТЕ (Telegram-бот)";
+    btn.style.cssText = "display:block; margin:12px auto; padding:12px 18px; background:linear-gradient(90deg,#f5a623,#ff7b00); color:#000; font-weight:900; text-align:center; border-radius:8px; text-decoration:none; font-size:15px; box-shadow:0 4px 12px rgba(245,166,35,0.4);";
+    // Вставляем кнопку рядом с полем промокода или в начало окна доната
+    const inp = donBox.querySelector("input");
+    if (inp && inp.parentElement) inp.parentElement.before(btn);
+    else donBox.prepend(btn);
+  }
+}, 500);
+
+// 2. Начисление G (джишек) и Материалов при вводе промокода
+const _fetch = window.fetch;
+window.fetch = async function(...args) {
+  const res = await _fetch.apply(this, args);
+  if (typeof args[0] === "string" && args[0].includes("/redeem")) {
+    const clone = res.clone();
+    clone.json().then(d => {
+      if (d && d.ok && (d.type === "G" || d.type === "MAT")) {
+        setTimeout(() => {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            try {
+              const obj = JSON.parse(localStorage.getItem(k));
+              if (obj && typeof obj === "object" && ("uc" in obj || "g" in obj)) {
+                if ("uc" in obj) obj.uc = Math.max(0, (obj.uc || 0) - d.amount);
+                if (d.type === "G") obj.g = (obj.g || 0) + d.amount;
+                if (d.type === "MAT") {
+                  if ("mats" in obj) obj.mats = (obj.mats || 0) + d.amount;
+                  else if ("mat" in obj) obj.mat = (obj.mat || 0) + d.amount;
+                  else obj.materials = (obj.materials || 0) + d.amount;
+                }
+                localStorage.setItem(k, JSON.stringify(obj));
+                alert(`✅ Зачислено: ${d.amount} ${d.type}!`);
+                location.reload();
+                return;
+              }
+            } catch (e) {}
+          }
+        }, 300);
+      }
+    }).catch(() => {});
+  }
+  return res;
+};
+  </script>
 </html>
