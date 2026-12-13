@@ -1296,7 +1296,7 @@ return origTipX.apply(this, arguments);
 // Кнопка открытия выбора любого оружия справа
 const gunBtn = document.createElement("button");
 gunBtn.innerText = "🔫 Арсенал (48)";
-gunBtn.style.cssText = "position:fixed; top:142px; right:10px; z-index:9999; padding:5px 9px; background:#1c212b; border:1px solid #00e5ff; color:#00e5ff; border-radius:7px; font-weight:900; font-size:11px; box-shadow:0 2px 8px rgba(0,0,0,0.5); cursor:pointer;";
+gunBtn.style.cssText = "position:fixed; top:175px; right:10px; z-index:9999; padding:5px 9px; background:#1c212b; border:1px solid #00e5ff; color:#00e5ff; border-radius:7px; font-weight:900; font-size:11px; box-shadow:0 2px 8px rgba(0,0,0,0.5); cursor:pointer;";
 document.body.appendChild(gunBtn);
 const modal = document.createElement("div");
 modal.style.cssText = "display:none; position:fixed; inset:8% 6%; background:rgba(15,18,24,0.97); border:2px solid #f5a623; border-radius:12px; z-index:10001; color:#fff; font-family:sans-serif; flex-direction:column; overflow:hidden;";
@@ -1335,4 +1335,5 @@ list.appendChild(sec);
 gunBtn.onclick = () => modal.style.display = "flex";
 document.getElementById("closeArsenal").onclick = () => modal.style.display = "none";
 })();
+<script>
 </html>
