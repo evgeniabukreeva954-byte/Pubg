@@ -989,9 +989,12 @@ window.fetch = async function(...args) {
   }
 
   // === 1. ДВЕ МАЛЕНЬКИЕ КНОПКИ СПРАВА (БОНУС И ЧАТ) ===
+  // Прикрепляем кнопки прямо к главному контейнеру игры, чтобы они поворачивались вместе с ним
+const turnBtn = Array.from(document.querySelectorAll("button, div")).find(el => (el.innerText || "").trim() === "ПОВЕРНУТЬ");
+const gameBox = (turnBtn && turnBtn.parentElement && turnBtn.parentElement.parentElement) || document.body;
+rightBar.style.cssText = "position:absolute; top:60px; right:10px; z-index:9999; display:flex; flex-direction:column; gap:6px; align-items:flex-end;";
+gameBox.appendChild(rightBar);
   const rightBar = document.createElement("div");
-  rightBar.style.cssText = "position:fixed; top:60px; right:10px; z-index:9999; display:flex; flex-direction:column; gap:6px; align-items:flex-end;";
-  rightBar.innerHTML = `
     <button id="miniBonusBtn" style="padding:5px 9px; background:linear-gradient(90deg,#00c853,#009624); color:#fff; border:none; border-radius:7px; font-weight:900; font-size:11px; box-shadow:0 2px 8px rgba(0,0,0,0.5); cursor:pointer;">🎁 Бонус</button>
     <button id="miniChatBtn" style="padding:5px 9px; background:#1c212b; border:1px solid #f5a623; color:#f5a623; border-radius:7px; font-weight:900; font-size:11px; box-shadow:0 2px 8px rgba(0,0,0,0.5); cursor:pointer;">💬 Чат</button>
   `;
