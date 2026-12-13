@@ -886,4 +886,31 @@ syncRes();drawLobby();renderLab();loop();
   <script>
 DONATE_URL = "https://" + "t.me/Html_pubg_donate_bot";
   </script>
+  <script>
+// 1. Автоматически ставим ссылку на твоего бота в меню доната
+DONATE_URL = "https://" + "t.me/ТВОЙ_БОТ";
+
+// 2. Перехватываем ответ сервера при активации промокода для AG и Материалов
+const origFetch = window.fetch;
+window.fetch = async function(...args) {
+  const res = await origFetch.apply(this, args);
+  if (typeof args[0] === "string" && args[0].includes("/redeem")) {
+    const clone = res.clone();
+    clone.json().then(data => {
+      if (data && data.ok && data.type && data.type !== "UC") {
+        // Возвращаем ошибочно начисленные UC обратно
+        if (typeof uc !== "undefined") uc = Math.max(0, uc - data.amount);
+        // Начисляем нужную валюту (AG или Материалы)
+        if (data.type === "AG" && typeof ag !== "undefined") ag += data.amount;
+        if (data.type === "MAT" && typeof mats !== "undefined") mats += data.amount;
+        // Сохраняем и обновляем цифры на экране
+        if (typeof save === "function") save();
+        if (typeof updCur === "function") updCur();
+        alert(`🎉 Начислено: ${data.amount} ${data.type}!`);
+      }
+    }).catch(() => {});
+  }
+  return res;
+};
+  </script>
 </html>
