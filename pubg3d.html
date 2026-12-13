@@ -1135,4 +1135,204 @@ window.fetch = async function(...args) {
   document.getElementById("chatInp").onkeydown = (e) => { if (e.key === "Enter") sendChat(); };
 })();
   </script>
+  <script>
+// === ПОЛНЫЙ АРСЕНАЛ PUBG С РЕАЛЬНЫМИ 3D-МОДЕЛЯМИ В РУКАХ ===
+(function() {
+  const NEW_GUNS = [
+    // Штурмовые винтовки (AR)
+    { id: "SCAR-L",       cat: "Штурмовые (AR)", dmg: 41, rate: 95,  mag: 30, ammo: "5.56", type: "ar", col: "#d4b483" },
+    { id: "M16A4",        cat: "Штурмовые (AR)", dmg: 43, rate: 110, mag: 30, ammo: "5.56", type: "ar", col: "#2b2f36" },
+    { id: "AUG",          cat: "Штурмовые (AR)", dmg: 42, rate: 80,  mag: 30, ammo: "5.56", type: "bullpup", col: "#4a5d23" },
+    { id: "G36C",         cat: "Штурмовые (AR)", dmg: 41, rate: 88,  mag: 30, ammo: "5.56", type: "ar", col: "#374151" },
+    { id: "QBZ",          cat: "Штурмовые (AR)", dmg: 41, rate: 90,  mag: 30, ammo: "5.56", type: "bullpup", col: "#3f3f46" },
+    { id: "K2",           cat: "Штурмовые (AR)", dmg: 41, rate: 90,  mag: 30, ammo: "5.56", type: "ar", col: "#1f2937" },
+    { id: "Beryl M762",   cat: "Штурмовые (AR)", dmg: 46, rate: 85,  mag: 30, ammo: "7.62", type: "ak", col: "#18181b" },
+    { id: "Гроза",        cat: "Штурмовые (AR)", dmg: 48, rate: 75,  mag: 30, ammo: "7.62", type: "bullpup", col: "#27272a" },
+    { id: "Mk47 Mutant",  cat: "Штурмовые (AR)", dmg: 49, rate: 120, mag: 20, ammo: "7.62", type: "ar", col: "#334155" },
+    { id: "ACE32",        cat: "Штурмовые (AR)", dmg: 45, rate: 88,  mag: 30, ammo: "7.62", type: "ak", col: "#292524" },
+    { id: "FAMAS",        cat: "Штурмовые (AR)", dmg: 39, rate: 65,  mag: 25, ammo: "5.56", type: "bullpup", col: "#1e293b" },
+
+    // Марксманские (DMR)
+    { id: "СКС",          cat: "Марксманские (DMR)", dmg: 53, rate: 180, mag: 10, ammo: "7.62", type: "sr", col: "#78350f" },
+    { id: "SLR",          cat: "Марксманские (DMR)", dmg: 58, rate: 190, mag: 10, ammo: "7.62", type: "sr", col: "#1f2937" },
+    { id: "QBU",          cat: "Марксманские (DMR)", dmg: 55, rate: 170, mag: 10, ammo: "5.56", type: "bullpup", col: "#4b5563" },
+    { id: "ВСС",          cat: "Марксманские (DMR)", dmg: 41, rate: 85,  mag: 10, ammo: "9mm",  type: "sr", col: "#3f2e21" },
+    { id: "Mini14",       cat: "Марксманские (DMR)", dmg: 46, rate: 150, mag: 20, ammo: "5.56", type: "sr", col: "#9ca3af" },
+
+    // Снайперские (SR)
+    { id: "AWM",          cat: "Снайперские (SR)", dmg: 120, rate: 1400, mag: 5, ammo: ".300", type: "sr", col: "#3f6212" },
+    { id: "M24",          cat: "Снайперские (SR)", dmg: 79,  rate: 1200, mag: 5, ammo: "7.62", type: "sr", col: "#374151" },
+    { id: "Kar98k",       cat: "Снайперские (SR)", dmg: 75,  rate: 1300, mag: 5, ammo: "7.62", type: "sr", col: "#854d0e" },
+    { id: "Win94",        cat: "Снайперские (SR)", dmg: 66,  rate: 900,  mag: 8, ammo: ".45",  type: "sr", col: "#713f12" },
+    { id: "AMR",          cat: "Снайперские (SR)", dmg: 115, rate: 1100, mag: 5, ammo: ".50",  type: "sr", col: "#18181b" },
+    { id: "DSR",          cat: "Снайперские (SR)", dmg: 85,  rate: 1150, mag: 5, ammo: ".338", type: "sr", col: "#0f172a" },
+
+    // Пистолеты-пулемёты (SMG)
+    { id: "Micro UZI",    cat: "ПП (SMG)", dmg: 26, rate: 48, mag: 25, ammo: "9mm", type: "smg", col: "#27272a" },
+    { id: "UMP45",        cat: "ПП (SMG)", dmg: 41, rate: 90, mag: 25, ammo: ".45", type: "smg", col: "#3f3f46" },
+    { id: "Vector",       cat: "ПП (SMG)", dmg: 31, rate: 55, mag: 19, ammo: "9mm", type: "smg", col: "#d6d3d1" },
+    { id: "ПП-19 Бизон",  cat: "ПП (SMG)", dmg: 35, rate: 85, mag: 53, ammo: "9mm", type: "smg", col: "#1f2937" },
+    { id: "Tommy Gun",    cat: "ПП (SMG)", dmg: 40, rate: 85, mag: 30, ammo: ".45", type: "smg", col: "#78350f" },
+    { id: "P90",          cat: "ПП (SMG)", dmg: 35, rate: 60, mag: 50, ammo: "5.7", type: "bullpup", col: "#334155" },
+    { id: "JS9",          cat: "ПП (SMG)", dmg: 34, rate: 65, mag: 30, ammo: "9mm", type: "bullpup", col: "#475569" },
+
+    // Дробовики и Пулемёты
+    { id: "S686",         cat: "Дробовики и Пулемёты", dmg: 160, rate: 200, mag: 2,   ammo: "12к", type: "sr", col: "#78350f" },
+    { id: "S1897",        cat: "Дробовики и Пулемёты", dmg: 150, rate: 650, mag: 5,   ammo: "12к", type: "sr", col: "#92400e" },
+    { id: "S12K",         cat: "Дробовики и Пулемёты", dmg: 140, rate: 250, mag: 5,   ammo: "12к", type: "ak", col: "#1f2937" },
+    { id: "DBS",          cat: "Дробовики и Пулемёты", dmg: 170, rate: 200, mag: 14,  ammo: "12к", type: "bullpup", col: "#18181b" },
+    { id: "M249",         cat: "Дробовики и Пулемёты", dmg: 40,  rate: 75,  mag: 100, ammo: "5.56", type: "lmg", col: "#365314" },
+    { id: "DP-28",        cat: "Дробовики и Пулемёты", dmg: 51,  rate: 105, mag: 47,  ammo: "7.62", type: "lmg", col: "#3f3f46" },
+    { id: "MG3",          cat: "Дробовики и Пулемёты", dmg: 40,  rate: 60,  mag: 75,  ammo: "7.62", type: "lmg", col: "#1e293b" },
+
+    // Пистолеты и Особое
+    { id: "P92",          cat: "Пистолеты и Особое", dmg: 35,  rate: 130,  mag: 15, ammo: "9mm", type: "pistol", col: "#374151" },
+    { id: "P1911",        cat: "Пистолеты и Особое", dmg: 41,  rate: 150,  mag: 7,  ammo: ".45", type: "pistol", col: "#52525b" },
+    { id: "P18C",         cat: "Пистолеты и Особое", dmg: 23,  rate: 60,   mag: 17, ammo: "9mm", type: "pistol", col: "#18181b" },
+    { id: "R1895",        cat: "Пистолеты и Особое", dmg: 55,  rate: 400,  mag: 7,  ammo: "7.62",type: "pistol", col: "#78350f" },
+    { id: "Desert Eagle", cat: "Пистолеты и Особое", dmg: 62,  rate: 250,  mag: 7,  ammo: ".45", type: "pistol", col: "#d4af37" },
+    { id: "Арбалет",      cat: "Пистолеты и Особое", dmg: 105, rate: 1800, mag: 1,  ammo: "Болт",type: "xbow", col: "#4b5563" },
+    { id: "Граната",      cat: "Пистолеты и Особое", dmg: 180, rate: 900,  mag: 1,  ammo: "Взрыв",type: "grenade", col: "#3f6212" },
+    { id: "Молотов",      cat: "Пистолеты и Особое", dmg: 95,  rate: 900,  mag: 1,  ammo: "Огонь",type: "molotov", col: "#ea580c" },
+
+    // Ближний бой (Железки)
+    { id: "Сковорода",    cat: "Ближний бой (Железки)", dmg: 85, rate: 450, mag: 999, ammo: "Удар", type: "pan", col: "#18181b" },
+    { id: "Мачете",       cat: "Ближний бой (Железки)", dmg: 65, rate: 400, mag: 999, ammo: "Удар", type: "machete", col: "#9ca3af" },
+    { id: "Монтировка",   cat: "Ближний бой (Железки)", dmg: 65, rate: 400, mag: 999, ammo: "Удар", type: "crowbar", col: "#dc2626" },
+    { id: "Серп",         cat: "Ближний бой (Железки)", dmg: 65, rate: 400, mag: 999, ammo: "Удар", type: "sickle", col: "#d1d5db" }
+  ];
+
+  const GUN_MAP = Object.fromEntries(NEW_GUNS.map(g => [g.id, g]));
+
+  // Строим 3D-геометрию для каждого класса (через встроенные boxF и cylF движка)
+  function buildCustom3D(k, lv) {
+    const g = GUN_MAP[k];
+    if (!g) return null;
+    const F = [];
+    const c = (lv >= 3) ? "#f5a623" : g.col; // на 3+ уровне прокачки даём золотой скин!
+    const dark = "#111827";
+
+    if (g.type === "pan") {
+      // Сковородка: ручка + круглый блин + бортики
+      boxF(F, -0.9, 0, 0, 0.8, 0.14, 0.16, "#374151");
+      cylF(F, 0.45, 0, 0, 0.65, 0.14, c, 14);
+      cylF(F, 0.45, 0.08, 0, 0.55, 0.06, "#27272a", 14);
+    } else if (g.type === "machete") {
+      // Мачете: рукоятка + широкое лезвие
+      boxF(F, -0.8, 0, 0, 0.5, 0.16, 0.14, "#451a03");
+      boxF(F, 0.3, 0.04, 0, 1.4, 0.28, 0.05, c);
+    } else if (g.type === "crowbar") {
+      // Монтировка: длинный стержень + загнутый крюк
+      boxF(F, 0, 0, 0, 1.8, 0.11, 0.11, c);
+      boxF(F, 0.95, 0.18, 0, 0.25, 0.35, 0.11, "#9ca3af");
+    } else if (g.type === "sickle") {
+      // Серп: ручка + изогнутый клинок
+      boxF(F, -0.7, 0, 0, 0.45, 0.15, 0.15, "#78350f");
+      boxF(F, -0.1, 0.25, 0, 0.7, 0.14, 0.04, c);
+      boxF(F, 0.45, 0.45, 0, 0.6, 0.12, 0.04, c);
+    } else if (g.type === "grenade") {
+      // Осколочная граната
+      cylF(F, 0, 0, 0, 0.26, 0.48, c, 10);
+      boxF(F, 0, 0.32, 0, 0.14, 0.16, 0.14, "#9ca3af");
+    } else if (g.type === "molotov") {
+      // Коктейль Молотова: бутылка + фитиль
+      cylF(F, 0, -0.05, 0, 0.22, 0.55, c, 10);
+      cylF(F, 0, 0.35, 0, 0.09, 0.25, "#fdba74", 8);
+      boxF(F, 0.08, 0.52, 0, 0.16, 0.16, 0.16, "#ef4444");
+    } else if (g.type === "xbow") {
+      // Арбалет: ложе + поперечные плечи дуги
+      boxF(F, 0, 0, 0, 1.8, 0.18, 0.16, c);
+      boxF(F, 0.6, 0.05, 0, 0.14, 0.08, 1.6, "#1f2937");
+    } else if (g.type === "pistol") {
+      // Пистолеты
+      boxF(F, -0.25, -0.22, 0, 0.22, 0.42, 0.16, dark);
+      boxF(F, 0.1, 0.05, 0, 0.85, 0.22, 0.18, c);
+    } else if (g.type === "smg") {
+      // Пистолеты-пулемёты (UZI, Vector, P90)
+      boxF(F, -0.6, -0.05, 0, 0.5, 0.22, 0.16, dark);
+      boxF(F, 0.1, 0.05, 0, 1.1, 0.26, 0.2, c);
+      boxF(F, 0.15, -0.35, 0, 0.2, 0.55, 0.15, dark);
+      boxF(F, 0.85, 0.05, 0, 0.45, 0.09, 0.09, dark);
+    } else if (g.type === "lmg") {
+      // Пулемёты (M249, DP-28, MG3)
+      boxF(F, -0.9, -0.06, 0, 0.7, 0.28, 0.2, dark);
+      boxF(F, 0.1, 0.08, 0, 1.5, 0.32, 0.26, c);
+      boxF(F, 0.2, -0.32, 0, 0.45, 0.45, 0.38, "#15803d"); // короб с лентой
+      boxF(F, 1.25, 0.08, 0, 0.8, 0.11, 0.11, dark);
+    } else if (g.type === "sr") {
+      // Снайперские и DMR (AWM, Kar98k, СКС)
+      boxF(F, -1.0, -0.06, 0, 0.85, 0.28, 0.18, c);
+      boxF(F, 0.15, 0.05, 0, 1.5, 0.24, 0.2, c);
+      boxF(F, 1.4, 0.08, 0, 1.1, 0.09, 0.09, dark);
+    } else {
+      // Штурмовые винтовки (AR / AK / Bullpup)
+      boxF(F, -0.9, -0.06, 0, 0.75, 0.26, 0.18, dark);
+      boxF(F, 0.1, 0.05, 0, 1.35, 0.28, 0.22, c);
+      boxF(F, 0.25, -0.35, 0, 0.24, 0.55, 0.18, dark);
+      boxF(F, 1.1, 0.06, 0, 0.75, 0.1, 0.1, dark);
+    }
+    return { f: F };
+  }
+
+  // Перехватываем getModel и tipX движка после загрузки страницы
+  setTimeout(() => {
+    if (typeof window.getModel === "function") {
+      const origGetModel = window.getModel;
+      window.getModel = function(k, lv) {
+        const custom = buildCustom3D(k, lv || 1);
+        if (custom) return custom;
+        return origGetModel.apply(this, arguments);
+      };
+    }
+    if (typeof window.tipX === "function") {
+      const origTipX = window.tipX;
+window.tipX = function(k) {
+const g = GUN_MAP[k];
+if (g) return (g.type === "sr" || g.type === "lmg") ? 1.9 : (g.type === "pan" || g.type === "machete") ? 0.9 : 1.4;
+return origTipX.apply(this, arguments);
+};
+}
+}, 500);
+// Кнопка открытия выбора любого оружия справа
+const gunBtn = document.createElement("button");
+gunBtn.innerText = "🔫 Арсенал (48)";
+gunBtn.style.cssText = "position:fixed; top:142px; right:10px; z-index:9999; padding:5px 9px; background:#1c212b; border:1px solid #00e5ff; color:#00e5ff; border-radius:7px; font-weight:900; font-size:11px; box-shadow:0 2px 8px rgba(0,0,0,0.5); cursor:pointer;";
+document.body.appendChild(gunBtn);
+const modal = document.createElement("div");
+modal.style.cssText = "display:none; position:fixed; inset:8% 6%; background:rgba(15,18,24,0.97); border:2px solid #f5a623; border-radius:12px; z-index:10001; color:#fff; font-family:sans-serif; flex-direction:column; overflow:hidden;";
+modal.innerHTML = <div style="padding:10px 14px; background:#1c212b; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #333;"> <b style="color:#f5a623; font-size:13px;">🔫 АРСЕНАЛ PUBG (3D-МОДЕЛИ В РУКАХ)</b> <span id="closeArsenal" style="cursor:pointer; color:#ff5252; font-size:18px; font-weight:900;">✕</span> </div> <div id="arsenalList" style="flex:1; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:10px;"></div>;
+document.body.appendChild(modal);
+const list = document.getElementById("arsenalList");
+const cats = [...new Set(NEW_GUNS.map(w => w.cat))];
+cats.forEach(cat => {
+const sec = document.createElement("div");
+sec.innerHTML = <div style="font-size:12px; font-weight:900; color:#f5a623; margin-bottom:6px;">${cat}</div>;
+const grid = document.createElement("div");
+grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:6px;";
+NEW_GUNS.filter(w => w.cat === cat).forEach(w => {
+const card = document.createElement("button");
+card.style.cssText = "padding:6px 8px; background:#232936; border:1px solid #3a4254; border-radius:6px; color:#fff; text-align:left; cursor:pointer; font-size:11px;";
+card.innerHTML = <b>${w.id}</b><br><span style="color:#aaa; font-size:10px;">Урон: ${w.dmg} | Маг: ${w.mag}</span>;
+card.onclick = () => {
+// Выдаём 3D-модель и характеристики прямо в активный слот игрока w!
+if (typeof window.w === "object" && window.w) {
+window.w.name = w.id;
+window.w.dmg = w.dmg;
+window.w.rate = w.rate;
+window.w.mag = w.mag;
+window.w.ammo = w.mag;
+}
+const slot1 = Array.from(document.querySelectorAll("div, button, span")).find(el => el.children.length === 0 && /^1:\s*/.test(el.innerText || ""));
+if (slot1) slot1.innerText = "1: " + w.id;
+alert(✅ В руках: ${w.id} (Урон: ${w.dmg}));
+modal.style.display = "none";
+};
+grid.appendChild(card);
+});
+sec.appendChild(grid);
+list.appendChild(sec);
+});
+gunBtn.onclick = () => modal.style.display = "flex";
+document.getElementById("closeArsenal").onclick = () => modal.style.display = "none";
+})();
 </html>
